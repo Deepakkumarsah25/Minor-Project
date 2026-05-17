@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | SkillzUp Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+   <style>
+  .admin-sidebar {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: #e2e8f0;
+  }
+  
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    color: #94a3b8;
+  }
+  
+  .sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+  }
+  
+  .sidebar-link.active {
+    background-color: #0284C7;
+    color: white;
+  }
+  
+  .text-gradient {
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+</style>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: '#0284C7', 'primary-dark': '#0369A1' } } } }
+  </script>
+</head>
+<body class="bg-gray-100">
+  <%- include('../common/sidebar') %>
+
+  <main class="md:ml-64 min-h-screen p-4 md:p-8">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">User Management</h1>
+
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">User</th>
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Phone</th>
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Courses</th>
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Joined</th>
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Status</th>
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users && users.length > 0) { %>
+              <% users.forEach(u => { %>
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="py-3 px-4">
+                    <p class="font-medium text-gray-800"><%= u.name %></p>
+                    <p class="text-sm text-gray-500"><%= u.email %></p>
+                  </td>
+                  <td class="py-3 px-4 text-gray-600"><%= u.phone %></td>
+                  <td class="py-3 px-4 text-gray-600"><%= u.purchasedCourses?.length || 0 %> courses</td>
+                  <td class="py-3 px-4 text-gray-500 text-sm"><%= new Date(u.createdAt).toLocaleDateString() %></td>
+                  <td class="py-3 px-4">
+                    <span class="text-xs px-2 py-1 rounded-full <%= u.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' %>">
+                      <%= u.isActive ? 'Active' : 'Inactive' %>
+                    </span>
+                  </td>
+                  <td class="py-3 px-4">
+                    <button onclick="toggleStatus('<%= u._id %>')" 
+                      class="text-sm px-3 py-1 rounded <%= u.isActive ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-green-100 text-green-700 hover:bg-green-200' %>">
+                      <%= u.isActive ? 'Deactivate' : 'Activate' %>
+                    </button>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="6" class="py-8 text-center text-gray-500">No users yet</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function toggleStatus(id) {
+      try {
+        const res = await fetch(`/admin/users/${id}/toggle-status`, { method: 'PATCH' });
+        const result = await res.json();
+
+        if (result.success) {
+          location.reload();
+        } else {
+          alert(result.message || 'Operation failed');
+        }
+      } catch (error) {
+        alert('Network error');
+      }
+    }
+  </script>
+</body>
+</html>

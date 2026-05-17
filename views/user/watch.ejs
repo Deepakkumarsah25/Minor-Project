@@ -1,0 +1,81 @@
+<%- include('../common/header', { title, settings, user }) %>
+
+<main class="max-w-6xl mx-auto px-4 py-6 pb-24">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Video Player -->
+    <div class="lg:col-span-2">
+      <div class="bg-black rounded-xl overflow-hidden aspect-video no-select" oncontextmenu="return false;">
+        <% if (currentVideo) { %>
+          <video id="videoPlayer" class="w-full h-full" controls controlsList="nodownload">
+            <source src="/uploads/videos/<%= currentVideo.filename %>" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        <% } else { %>
+          <div class="w-full h-full flex items-center justify-center text-white">
+            <p>No video selected</p>
+          </div>
+        <% } %>
+      </div>
+      
+      <% if (currentVideo) { %>
+        <h1 class="text-xl font-bold text-gray-800 mt-4"><%= currentVideo.title %></h1>
+        <p class="text-gray-500 mt-1"><%= course.title %></p>
+      <% } %>
+    </div>
+
+    <!-- Course Content Sidebar -->
+    <div class="bg-white rounded-xl shadow-sm p-4 h-fit max-h-[70vh] overflow-y-auto">
+      <h2 class="font-bold text-gray-800 mb-4">Course Content</h2>
+      
+      <% if (chapters && chapters.length > 0) { %>
+        <div class="space-y-2">
+          <% chapters.forEach((chapter, chapterIndex) => { %>
+            <div class="border border-gray-200 rounded-lg overflow-hidden">
+              <button onclick="toggleChapter(<%= chapterIndex %>)"
+                class="w-full flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition text-left">
+                <span class="font-medium text-gray-700 text-sm"><%= chapter.title %></span>
+                <i class="fas fa-chevron-down text-gray-400 text-sm chapter-icon-<%= chapterIndex %>"></i>
+              </button>
+              <div id="chapter-<%= chapterIndex %>" class="<%= chapterIndex === 0 ? '' : 'hidden' %>">
+                <% const chapterVids = chapterVideos[chapter._id] || []; %>
+                <% chapterVids.forEach(video => { %>
+                  <a href="/course/watch/<%= course._id %>?video=<%= video._id %>"
+                    class="flex items-center gap-3 p-3 border-t border-gray-100 hover:bg-gray-50 transition <%= currentVideo && currentVideo._id.toString() === video._id.toString() ? 'bg-primary/5 border-l-2 border-l-primary' : '' %>">
+                    <i class="fas fa-play-circle text-primary text-sm"></i>
+                    <span class="text-sm text-gray-600 flex-1 line-clamp-1"><%= video.title %></span>
+                    <span class="text-xs text-gray-400"><%= video.duration %></span>
+                  </a>
+                <% }) %>
+                <% if (chapterVids.length === 0) { %>
+                  <p class="text-xs text-gray-500 p-3">No videos</p>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="text-gray-500 text-sm">No content available.</p>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Disable right-click on video
+  document.getElementById('videoPlayer')?.addEventListener('contextmenu', (e) => e.preventDefault());
+  
+  // Disable text selection
+  document.body.style.userSelect = 'none';
+  document.body.style.webkitUserSelect = 'none';
+
+  function toggleChapter(index) {
+    const content = document.getElementById(`chapter-${index}`);
+    const icon = document.querySelector(`.chapter-icon-${index}`);
+    
+    content.classList.toggle('hidden');
+    icon.classList.toggle('fa-chevron-down');
+    icon.classList.toggle('fa-chevron-up');
+  }
+</script>
+
+<%- include('../common/footer', { settings, user }) %>

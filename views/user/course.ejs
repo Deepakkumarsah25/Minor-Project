@@ -1,0 +1,66 @@
+<%- include('../common/header', { title, settings, user }) %>
+
+<main class="max-w-7xl mx-auto px-4 py-6">
+  <!-- Search & Filter -->
+  <div class="mb-6">
+    <form action="/course" method="GET" class="flex flex-col md:flex-row gap-4">
+      <div class="relative flex-1">
+        <input type="text" name="q" placeholder="Search courses..." value="<%= typeof q !== 'undefined' ? q : '' %>"
+          class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent">
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+      </div>
+      <div class="flex gap-3">
+        <select name="category" onchange="this.form.submit()"
+          class="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary">
+          <option value="all">All Categories</option>
+          <% categories.forEach(cat => { %>
+            <option value="<%= cat %>" <%= selectedCategory === cat ? 'selected' : '' %>><%= cat %></option>
+          <% }) %>
+        </select>
+        <select name="sort" onchange="this.form.submit()"
+          class="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary">
+          <option value="latest" <%= selectedSort === 'latest' ? 'selected' : '' %>>Latest</option>
+          <option value="price_low" <%= selectedSort === 'price_low' ? 'selected' : '' %>>Price: Low to High</option>
+          <option value="price_high" <%= selectedSort === 'price_high' ? 'selected' : '' %>>Price: High to Low</option>
+        </select>
+      </div>
+    </form>
+  </div>
+
+  <!-- Course Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <% if (courses && courses.length > 0) { %>
+      <% courses.forEach(course => { %>
+        <a href="/course/<%= course._id %>" class="block">
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition">
+            <div class="aspect-video bg-gray-200">
+              <img src="/uploads/courses/<%= course.thumbnail %>" alt="<%= course.title %>"
+                class="w-full h-full object-cover">
+            </div>
+            <div class="p-4">
+              <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full"><%= course.category %></span>
+              <h3 class="font-semibold text-gray-800 mt-2 line-clamp-2"><%= course.title %></h3>
+              <p class="text-sm text-gray-500 mt-1"><%= course.instructor %></p>
+              <div class="flex items-center gap-2 mt-3">
+                <span class="text-lg font-bold text-primary">₹<%= course.price %></span>
+                <% if (course.mrp > course.price) { %>
+                  <span class="text-sm text-gray-400 line-through">₹<%= course.mrp %></span>
+                  <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
+                    <%= course.discount %>% off
+                  </span>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </a>
+      <% }) %>
+    <% } else { %>
+      <div class="col-span-full text-center py-12">
+        <i class="fas fa-book-open text-6xl text-gray-300 mb-4"></i>
+        <p class="text-gray-500">No courses found.</p>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../common/footer', { settings, user }) %>

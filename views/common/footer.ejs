@@ -1,0 +1,91 @@
+  <!-- Bottom Navigation (Mobile) -->
+  <nav class="mobile-nav fixed bottom-0 left-0 right-0 md:hidden z-50">
+    <div class="flex justify-around items-center py-2">
+      <a href="/user" class="mobile-nav-item flex flex-col items-center p-2 text-gray-600">
+        <i class="fas fa-home text-xl"></i>
+        <span class="text-xs mt-1">Home</span>
+      </a>
+      <a href="/course" class="mobile-nav-item flex flex-col items-center p-2 text-gray-600">
+        <i class="fas fa-book text-xl"></i>
+        <span class="text-xs mt-1">Courses</span>
+      </a>
+      <% if (user) { %>
+        <a href="/user/mycourses" class="mobile-nav-item flex flex-col items-center p-2 text-gray-600">
+          <i class="fas fa-play-circle text-xl"></i>
+          <span class="text-xs mt-1">My Courses</span>
+        </a>
+        <a href="/user/profile" class="mobile-nav-item flex flex-col items-center p-2 text-gray-600">
+          <i class="fas fa-user text-xl"></i>
+          <span class="text-xs mt-1">Profile</span>
+        </a>
+      <% } else { %>
+        <a href="/login" class="mobile-nav-item flex flex-col items-center p-2 text-gray-600">
+          <i class="fas fa-sign-in-alt text-xl"></i>
+          <span class="text-xs mt-1">Login</span>
+        </a>
+      <% } %>
+    </div>
+  </nav>
+
+  <!-- Desktop Footer -->
+  <footer class="main-footer hidden md:block">
+    <div class="max-w-7xl mx-auto px-4 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="footer-heading"><%= settings?.appName || 'SkillzUp' %></h3>
+          <p class="text-gray-400 text-sm mt-4">Empower your career with top-notch skills and expert-led courses.</p>
+        </div>
+        <div>
+          <h3 class="footer-heading">Quick Links</h3>
+          <ul class="space-y-2 mt-4">
+            <li><a href="/course" class="footer-link">All Courses</a></li>
+            <li><a href="/about" class="footer-link">About Us</a></li>
+            <li><a href="/blog" class="footer-link">Blog</a></li>
+            <li><a href="/user/help" class="footer-link">Help & Support</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Legal</h3>
+          <ul class="space-y-2 mt-4">
+            <li><a href="/privacy" class="footer-link">Privacy Policy</a></li>
+            <li><a href="/terms" class="footer-link">Terms of Service</a></li>
+            <li><a href="/refund" class="footer-link">Refund Policy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Contact</h3>
+          <ul class="space-y-2 mt-4 text-gray-400 text-sm">
+            <li><i class="fas fa-envelope mr-2 text-primary"></i> 
+              <a href="mailto:<%= settings?.supportEmail || 'support@skillzup.com' %>" class="hover:text-white">
+                <%= settings?.supportEmail || 'support@skillzup.com' %>
+              </a>
+            </li>
+            <li><i class="fas fa-phone mr-2 text-primary"></i> 
+              <a href="tel:<%= settings?.supportPhone || '+1234567890' %>" class="hover:text-white">
+                <%= settings?.supportPhone || '+1234567890' %>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-4 text-center text-gray-400 text-sm">
+        &copy; <%= new Date().getFullYear() %> <%= settings?.appName || 'SkillzUp' %>. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Footer (Simplified) -->
+  <footer class="md:hidden bg-gray-800 text-white py-6 mt-auto">
+    <div class="text-center text-gray-400 text-xs">
+      <p>&copy; <%= new Date().getFullYear() %> <%= settings?.appName || 'SkillzUp' %></p>
+      <p class="mt-1">
+        <a href="/user/help" class="text-gray-400 hover:text-white">Help</a>
+        <span class="mx-2">|</span>
+        <a href="/privacy" class="text-gray-400 hover:text-white">Privacy</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

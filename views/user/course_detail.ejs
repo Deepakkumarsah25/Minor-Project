@@ -1,0 +1,116 @@
+<%- include('../common/header', { title, settings, user }) %>
+
+<main class="max-w-4xl mx-auto px-4 py-6 pb-24">
+  <!-- Course Thumbnail -->
+  <div class="aspect-video bg-gray-200 rounded-xl overflow-hidden mb-6">
+    <img src="/uploads/courses/<%= course.thumbnail %>" alt="<%= course.title %>"
+      class="w-full h-full object-cover">
+  </div>
+
+  <!-- Course Info -->
+  <div class="mb-6">
+    <span class="text-sm bg-primary/10 text-primary px-3 py-1 rounded-full"><%= course.category %></span>
+    <h1 class="text-2xl font-bold text-gray-800 mt-3"><%= course.title %></h1>
+    <p class="text-gray-500 mt-1">By <%= course.instructor %></p>
+    
+    <div class="flex items-center gap-4 mt-4">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-clock text-gray-400"></i>
+        <span class="text-sm text-gray-600"><%= course.duration || 'N/A' %></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <i class="fas fa-users text-gray-400"></i>
+        <span class="text-sm text-gray-600"><%= course.totalStudents %> students</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price Card -->
+  <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="text-3xl font-bold text-primary">₹<%= course.price %></span>
+          <% if (course.mrp > course.price) { %>
+            <span class="text-lg text-gray-400 line-through">₹<%= course.mrp %></span>
+          <% } %>
+        </div>
+        <% if (course.mrp > course.price) { %>
+          <p class="text-green-600 font-medium mt-1">You save ₹<%= course.mrp - course.price %> (<%= course.discount %>% off)</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description -->
+  <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
+    <h2 class="text-lg font-bold text-gray-800 mb-3">About this course</h2>
+    <p class="text-gray-600 leading-relaxed"><%= course.description %></p>
+  </div>
+
+  <!-- Course Content -->
+  <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
+    <h2 class="text-lg font-bold text-gray-800 mb-3">Course Content</h2>
+    <p class="text-sm text-gray-500 mb-4"><%= chapters.length %> chapters • <%= videos.length %> videos</p>
+    
+    <% if (chapters && chapters.length > 0) { %>
+      <div class="space-y-2">
+        <% chapters.forEach((chapter, chapterIndex) => { %>
+          <div class="border border-gray-200 rounded-lg overflow-hidden">
+            <button onclick="toggleChapter(<%= chapterIndex %>)"
+              class="w-full flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition">
+              <span class="font-medium text-gray-700"><%= chapter.title %></span>
+              <i class="fas fa-chevron-down text-gray-400 chapter-icon-<%= chapterIndex %>"></i>
+            </button>
+            <div id="chapter-<%= chapterIndex %>" class="hidden">
+              <% const chapterVideos = videos.filter(v => v.chapter.toString() === chapter._id.toString()); %>
+              <% if (chapterVideos.length > 0) { %>
+                <% chapterVideos.forEach(video => { %>
+                  <div class="flex items-center gap-3 p-3 border-t border-gray-100">
+                    <i class="fas fa-play-circle text-gray-400"></i>
+                    <span class="text-sm text-gray-600 flex-1"><%= video.title %></span>
+                    <span class="text-xs text-gray-400"><%= video.duration %></span>
+                  </div>
+                <% }) %>
+              <% } else { %>
+                <p class="text-sm text-gray-500 p-3">No videos yet</p>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="text-gray-500">No content available yet.</p>
+    <% } %>
+  </div>
+</main>
+
+<!-- Sticky Buy Button -->
+<div class="fixed bottom-16 md:bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-40">
+  <div class="max-w-4xl mx-auto">
+    <% if (hasPurchased) { %>
+      <a href="/course/watch/<%= course._id %>"
+        class="block w-full bg-green-500 text-white text-center py-3 rounded-xl font-medium hover:bg-green-600 transition">
+        <i class="fas fa-play mr-2"></i>Start Learning
+      </a>
+    <% } else { %>
+      <a href="<%= user ? `/course/buy/${course._id}` : '/login' %>"
+        class="block w-full bg-primary text-white text-center py-3 rounded-xl font-medium hover:bg-primary-dark transition">
+        <i class="fas fa-shopping-cart mr-2"></i>Buy Now - ₹<%= course.price %>
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  function toggleChapter(index) {
+    const content = document.getElementById(`chapter-${index}`);
+    const icon = document.querySelector(`.chapter-icon-${index}`);
+    
+    content.classList.toggle('hidden');
+    icon.classList.toggle('fa-chevron-down');
+    icon.classList.toggle('fa-chevron-up');
+  }
+</script>
+
+<%- include('../common/footer', { settings, user }) %>

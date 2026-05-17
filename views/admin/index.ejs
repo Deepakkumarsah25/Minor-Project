@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | SkillzUp Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+  .admin-sidebar {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: #e2e8f0;
+  }
+  
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    color: #94a3b8;
+  }
+  
+  .sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+  }
+  
+  .sidebar-link.active {
+    background-color: #0284C7;
+    color: white;
+  }
+  
+  .text-gradient {
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+</style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0284C7',
+            'primary-dark': '#0369A1',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-100">
+  <%- include('../common/sidebar') %>
+
+  <main class="md:ml-64 min-h-screen p-4 md:p-8">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Dashboard</h1>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-500">Total Users</p>
+            <p class="text-3xl font-bold text-gray-800 mt-1"><%= totalUsers %></p>
+          </div>
+          <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+            <i class="fas fa-users text-blue-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-500">Total Courses</p>
+            <p class="text-3xl font-bold text-gray-800 mt-1"><%= totalCourses %></p>
+          </div>
+          <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+            <i class="fas fa-book text-green-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-500">Total Orders</p>
+            <p class="text-3xl font-bold text-gray-800 mt-1"><%= totalOrders %></p>
+          </div>
+          <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+            <i class="fas fa-shopping-cart text-purple-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-500">Revenue</p>
+            <p class="text-3xl font-bold text-gray-800 mt-1">₹<%= revenue.toLocaleString() %></p>
+          </div>
+          <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+            <i class="fas fa-rupee-sign text-yellow-500 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+      <h2 class="text-lg font-bold text-gray-800 mb-4">Recent Orders</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="border-b border-gray-200">
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">User</th>
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Course</th>
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Amount</th>
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentOrders && recentOrders.length > 0) { %>
+              <% recentOrders.forEach(order => { %>
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="py-3 px-4">
+                    <p class="font-medium text-gray-800"><%= order.user?.name %></p>
+                    <p class="text-sm text-gray-500"><%= order.user?.email %></p>
+                  </td>
+                  <td class="py-3 px-4 text-gray-600"><%= order.course?.title %></td>
+                  <td class="py-3 px-4 font-medium text-green-600">₹<%= order.amount %></td>
+                  <td class="py-3 px-4 text-gray-500 text-sm"><%= new Date(order.createdAt).toLocaleDateString() %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="4" class="py-8 text-center text-gray-500">No orders yet</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

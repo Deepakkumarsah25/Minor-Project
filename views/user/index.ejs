@@ -1,0 +1,158 @@
+<%- include('../common/header', { title, settings, user }) %>
+
+<main class="max-w-7xl mx-auto pb-20 md:pb-4">
+  <!-- Search Bar -->
+  <div class="px-4 py-4">
+    <form action="/course" method="GET" class="search-container">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" name="q" placeholder="Search courses..." class="search-input">
+      <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-primary text-sm px-4">
+        Search
+      </button>
+    </form>
+  </div>
+
+  <!-- Banner Slider -->
+  <% if (banners && banners.length > 0) { %>
+  <div class="px-4 mb-6">
+    <div class="banner-slider relative overflow-hidden rounded-xl" id="bannerSlider">
+      <div class="banner-track flex transition-transform duration-500" id="bannerTrack">
+        <% banners.forEach((banner, index) => { %>
+          <div class="banner-slide min-w-full relative">
+            <a href="<%= banner.link || '#' %>">
+              <div class="aspect-video bg-gray-200 rounded-xl overflow-hidden">
+                <img src="/uploads/banners/<%= banner.image %>" alt="<%= banner.title %>"
+                  class="w-full h-full object-cover">
+              </div>
+              <% if (banner.title) { %>
+                <div class="banner-overlay">
+                  <h3 class="text-lg font-bold"><%= banner.title %></h3>
+                  <% if (banner.description) { %>
+                    <p class="text-sm"><%= banner.description %></p>
+                  <% } %>
+                </div>
+              <% } %>
+            </a>
+          </div>
+        <% }) %>
+      </div>
+      <!-- Dots -->
+      <div class="banner-dots">
+        <% banners.forEach((_, index) => { %>
+          <button onclick="goToSlide(<%= index %>)"
+            class="banner-dot <%= index === 0 ? 'active' : '' %>"
+            aria-label="Go to slide <%= index + 1 %>"></button>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Latest Courses -->
+  <section class="mb-8">
+    <div class="flex justify-between items-center px-4 mb-4">
+      <h2 class="text-lg font-bold text-gray-800">Latest Courses</h2>
+      <a href="/course" class="text-primary text-sm font-medium hover:underline">View All</a>
+    </div>
+    <div class="overflow-x-auto hide-scrollbar">
+      <div class="flex gap-4 px-4 pb-2" style="min-width: min-content;">
+        <% if (latestCourses && latestCourses.length > 0) { %>
+          <% latestCourses.forEach(course => { %>
+            <a href="/course/<%= course._id %>" class="course-card block w-64 flex-shrink-0">
+              <div class="course-thumbnail bg-gray-200">
+                <img src="/uploads/courses/<%= course.thumbnail %>" alt="<%= course.title %>"
+                  loading="lazy"
+                  onerror="this.src='/images/placeholder-course.jpg'">
+                <% if (course.discount && course.discount > 0) { %>
+                  <div class="course-badge">
+                    <%= course.discount %>% OFF
+                  </div>
+                <% } %>
+              </div>
+              <div class="p-3">
+                <h3 class="font-medium text-gray-800 line-clamp-2 mb-1"><%= course.title %></h3>
+                <p class="text-xs text-gray-500 mb-2"><%= course.instructor %></p>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-primary">₹<%= course.price %></span>
+                  <% if (course.mrp && course.mrp > course.price) { %>
+                    <span class="text-sm text-gray-400 line-through">₹<%= course.mrp %></span>
+                  <% } %>
+                </div>
+              </div>
+            </a>
+          <% }) %>
+        <% } else { %>
+          <div class="text-center py-8 w-full">
+            <i class="fas fa-book-open text-4xl text-gray-300 mb-2"></i>
+            <p class="text-gray-500">No courses available yet.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="px-4 mb-8">
+    <h2 class="text-lg font-bold text-gray-800 mb-4">Browse Categories</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <% const categories = [
+        { name: 'Programming', icon: 'code' },
+        { name: 'Design', icon: 'paint-brush' },
+        { name: 'Marketing', icon: 'bullhorn' },
+        { name: 'Business', icon: 'briefcase' },
+        { name: 'Photography', icon: 'camera' },
+        { name: 'Music', icon: 'music' }
+      ]; %>
+      <% categories.forEach((cat) => { %>
+        <a href="/course?category=<%= cat.name %>" class="category-card flex items-center gap-3 p-4">
+          <div class="category-icon">
+            <i class="fas fa-<%= cat.icon %>"></i>
+          </div>
+          <span class="font-medium text-gray-700"><%= cat.name %></span>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Banner auto-slide
+  let currentSlide = 0;
+  const totalSlides = <%= banners ? banners.length : 0 %>;
+  const track = document.getElementById('bannerTrack');
+  const dots = document.querySelectorAll('.banner-dot');
+
+  function goToSlide(index) {
+    if (!track) return;
+    currentSlide = index;
+    track.style.transform = `translateX(-${currentSlide * 100}%)`;
+    dots.forEach((dot, i) => {
+      if (i === currentSlide) {
+        dot.classList.add('active');
+      } else {
+        dot.classList.remove('active');
+      }
+    });
+  }
+
+  if (totalSlides > 1) {
+    let autoSlide = setInterval(() => {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      goToSlide(currentSlide);
+    }, 5000);
+    
+    // Pause on hover
+    const slider = document.getElementById('bannerSlider');
+    if (slider) {
+      slider.addEventListener('mouseenter', () => clearInterval(autoSlide));
+      slider.addEventListener('mouseleave', () => {
+        autoSlide = setInterval(() => {
+          currentSlide = (currentSlide + 1) % totalSlides;
+          goToSlide(currentSlide);
+        }, 5000);
+      });
+    }
+  }
+</script>
+
+<%- include('../common/footer', { settings, user }) %>
