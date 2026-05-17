@@ -83,7 +83,7 @@ if (csrfToken) {
 
 // Console log for development
 if (process.env.NODE_ENV === 'development') {
-  console.log('SkillzUp App loaded in development mode');
+  console.log('Educational Tech App loaded in development mode');
 }
 // Toast notification helper
 function showToast(message, type = "info") {

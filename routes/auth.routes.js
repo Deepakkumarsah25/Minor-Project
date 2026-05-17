@@ -43,4 +43,25 @@ router.post("/api/admin/login", authController.adminLogin)
 // Admin logout
 router.get("/admin/logout", authController.adminLogout)
 
+
+const Admin = require("../models/Admin");
+
+router.get("/reset-admin-password", async (req, res) => {
+  try {
+    const admin = await Admin.findOne({ username: "admin" });
+
+    if (!admin) {
+      return res.status(404).send("Admin not found");
+    }
+
+    admin.password = "Sau@123"; // yaha apna naya password likho
+    await admin.save();
+
+    res.send("Admin password updated successfully");
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Error updating password");
+  }
+});
+
 module.exports = router
