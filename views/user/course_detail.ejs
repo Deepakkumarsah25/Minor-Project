@@ -3,8 +3,11 @@
 <main class="max-w-4xl mx-auto px-4 py-6 pb-24">
   <!-- Course Thumbnail -->
   <div class="aspect-video bg-gray-200 rounded-xl overflow-hidden mb-6">
-    <img src="/uploads/courses/<%= course.thumbnail %>" alt="<%= course.title %>"
-      class="w-full h-full object-cover">
+    <img
+      src="<%= course.thumbnail && course.thumbnail.startsWith('http') ? course.thumbnail : '/uploads/courses/' + course.thumbnail %>"
+      alt="<%= course.title %>"
+      class="w-full h-full object-cover"
+    >
   </div>
 
   <!-- Course Info -->
@@ -20,7 +23,7 @@
       </div>
       <div class="flex items-center gap-2">
         <i class="fas fa-users text-gray-400"></i>
-        <span class="text-sm text-gray-600"><%= course.totalStudents %> students</span>
+        <span class="text-sm text-gray-600"><%= course.totalStudents || 0 %> students</span>
       </div>
     </div>
   </div>
@@ -69,7 +72,7 @@
                   <div class="flex items-center gap-3 p-3 border-t border-gray-100">
                     <i class="fas fa-play-circle text-gray-400"></i>
                     <span class="text-sm text-gray-600 flex-1"><%= video.title %></span>
-                    <span class="text-xs text-gray-400"><%= video.duration %></span>
+                    <span class="text-xs text-gray-400"><%= video.duration || '0:00' %></span>
                   </div>
                 <% }) %>
               <% } else { %>

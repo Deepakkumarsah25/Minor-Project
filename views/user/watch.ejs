@@ -7,7 +7,10 @@
       <div class="bg-black rounded-xl overflow-hidden aspect-video no-select" oncontextmenu="return false;">
         <% if (currentVideo) { %>
           <video id="videoPlayer" class="w-full h-full" controls controlsList="nodownload">
-            <source src="/uploads/videos/<%= currentVideo.filename %>" type="video/mp4">
+            <source
+              src="<%= currentVideo.filename && currentVideo.filename.startsWith('http') ? currentVideo.filename : '/uploads/videos/' + currentVideo.filename %>"
+              type="video/mp4"
+            >
             Your browser does not support the video tag.
           </video>
         <% } else { %>
@@ -43,7 +46,7 @@
                     class="flex items-center gap-3 p-3 border-t border-gray-100 hover:bg-gray-50 transition <%= currentVideo && currentVideo._id.toString() === video._id.toString() ? 'bg-primary/5 border-l-2 border-l-primary' : '' %>">
                     <i class="fas fa-play-circle text-primary text-sm"></i>
                     <span class="text-sm text-gray-600 flex-1 line-clamp-1"><%= video.title %></span>
-                    <span class="text-xs text-gray-400"><%= video.duration %></span>
+                    <span class="text-xs text-gray-400"><%= video.duration || '0:00' %></span>
                   </a>
                 <% }) %>
                 <% if (chapterVids.length === 0) { %>

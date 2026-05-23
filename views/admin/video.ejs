@@ -4,12 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %> | SkillzUp Admin</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
   <script>
-    tailwind.config = { theme: { extend: { colors: { primary: '#0284C7', 'primary-dark': '#0369A1' } } } }
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0284C7',
+            'primary-dark': '#0369A1'
+          }
+        }
+      }
+    }
   </script>
 </head>
+
 <body class="bg-gray-100">
   <%- include('../common/sidebar') %>
 
@@ -17,7 +29,9 @@
     <div class="flex items-center gap-2 text-sm text-gray-500 mb-4">
       <a href="/admin/courses" class="hover:text-primary">Courses</a>
       <i class="fas fa-chevron-right text-xs"></i>
-      <a href="/admin/courses/<%= chapter.course._id %>/chapters" class="hover:text-primary"><%= chapter.course.title %></a>
+      <a href="/admin/courses/<%= chapter.course?._id %>/chapters" class="hover:text-primary">
+        <%= chapter.course?.title || 'Course' %>
+      </a>
       <i class="fas fa-chevron-right text-xs"></i>
       <span class="text-gray-800"><%= chapter.title %></span>
     </div>
@@ -42,18 +56,28 @@
                 <div>
                   <h3 class="font-medium text-gray-800"><%= video.title %></h3>
                   <div class="flex items-center gap-3 text-sm text-gray-500">
-                    <span><i class="fas fa-clock mr-1"></i><%= video.duration %></span>
+                    <span><i class="fas fa-clock mr-1"></i><%= video.duration || '0:00' %></span>
                     <span class="<%= video.isActive ? 'text-green-600' : 'text-red-600' %>">
                       <%= video.isActive ? 'Active' : 'Inactive' %>
                     </span>
                   </div>
                 </div>
               </div>
+
               <div class="flex items-center gap-3">
-                <button onclick='editVideo(<%= JSON.stringify(video) %>)'
-                  class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></button>
-                <button onclick="deleteVideo('<%= video._id %>')"
-                  class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                <button
+                  onclick='editVideo(<%- JSON.stringify(video) %>)'
+                  class="text-blue-500 hover:text-blue-700"
+                >
+                  <i class="fas fa-edit"></i>
+                </button>
+
+                <button
+                  onclick="deleteVideo('<%= video._id %>')"
+                  class="text-red-500 hover:text-red-700"
+                >
+                  <i class="fas fa-trash"></i>
+                </button>
               </div>
             </div>
           </div>
@@ -68,30 +92,56 @@
   <div id="modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
     <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
       <h2 id="modalTitle" class="text-xl font-bold text-gray-800 mb-4">Upload Video</h2>
+
       <form id="videoForm" enctype="multipart/form-data">
         <input type="hidden" name="id" id="videoId">
+
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Title *</label>
-            <input type="text" name="title" id="videoTitle" required
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+            <input
+              type="text"
+              name="title"
+              id="videoTitle"
+              required
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"
+            >
           </div>
+
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Duration</label>
-              <input type="text" name="duration" id="videoDuration" placeholder="5:30"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+              <input
+                type="text"
+                name="duration"
+                id="videoDuration"
+                placeholder="5:30"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"
+              >
             </div>
+
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Order</label>
-              <input type="number" name="order" id="videoOrder" value="0"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+              <input
+                type="number"
+                name="order"
+                id="videoOrder"
+                value="0"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"
+              >
             </div>
           </div>
+
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Video File (MP4)</label>
-            <input type="file" name="video" id="videoFile" accept="video/mp4,video/webm"
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Video File (MP4/WebM/MOV)</label>
+            <input
+              type="file"
+              name="video"
+              id="videoFile"
+              accept="video/mp4,video/webm,video/quicktime"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+            >
+
             <div id="uploadProgress" class="hidden mt-2">
               <div class="bg-gray-200 rounded-full h-2">
                 <div id="progressBar" class="bg-primary h-2 rounded-full transition-all" style="width: 0%"></div>
@@ -99,15 +149,30 @@
               <p id="progressText" class="text-sm text-gray-500 mt-1">Uploading...</p>
             </div>
           </div>
+
           <div id="activeField" class="hidden">
             <label class="flex items-center gap-2">
               <input type="checkbox" name="isActive" id="videoActive" checked class="w-4 h-4">
               <span class="text-sm text-gray-700">Active</span>
             </label>
           </div>
+
           <div class="flex gap-3">
-            <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="submit" id="submitBtn" class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark">Upload</button>
+            <button
+              type="button"
+              onclick="closeModal()"
+              class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              id="submitBtn"
+              class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark"
+            >
+              Upload
+            </button>
           </div>
         </div>
       </form>
@@ -124,20 +189,22 @@
       document.getElementById('activeField').classList.add('hidden');
       document.getElementById('videoFile').required = true;
       document.getElementById('submitBtn').textContent = 'Upload';
+      document.getElementById('uploadProgress').classList.add('hidden');
       document.getElementById('modal').classList.remove('hidden');
       document.getElementById('modal').classList.add('flex');
     }
 
     function editVideo(video) {
       document.getElementById('modalTitle').textContent = 'Edit Video';
-      document.getElementById('videoId').value = video._id;
-      document.getElementById('videoTitle').value = video.title;
-      document.getElementById('videoDuration').value = video.duration;
-      document.getElementById('videoOrder').value = video.order;
-      document.getElementById('videoActive').checked = video.isActive;
+      document.getElementById('videoId').value = video._id || '';
+      document.getElementById('videoTitle').value = video.title || '';
+      document.getElementById('videoDuration').value = video.duration || '';
+      document.getElementById('videoOrder').value = video.order ?? 0;
+      document.getElementById('videoActive').checked = !!video.isActive;
       document.getElementById('activeField').classList.remove('hidden');
       document.getElementById('videoFile').required = false;
       document.getElementById('submitBtn').textContent = 'Save';
+      document.getElementById('uploadProgress').classList.add('hidden');
       document.getElementById('modal').classList.remove('hidden');
       document.getElementById('modal').classList.add('flex');
     }
@@ -146,38 +213,57 @@
       document.getElementById('modal').classList.add('hidden');
       document.getElementById('modal').classList.remove('flex');
       document.getElementById('uploadProgress').classList.add('hidden');
+      document.getElementById('progressBar').style.width = '0%';
+      document.getElementById('progressText').textContent = 'Uploading...';
     }
 
     document.getElementById('videoForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+
       const formData = new FormData(e.target);
       const id = formData.get('id');
 
       const progressDiv = document.getElementById('uploadProgress');
       const progressBar = document.getElementById('progressBar');
       const progressText = document.getElementById('progressText');
+      const submitBtn = document.getElementById('submitBtn');
 
-      if (formData.get('video')?.size > 0) {
+      const selectedFile = document.getElementById('videoFile').files[0];
+      if (selectedFile) {
         progressDiv.classList.remove('hidden');
       }
 
       try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Please wait...';
+
         const url = id ? `/admin/videos/${id}` : `/admin/chapters/${chapterId}/videos`;
         const method = id ? 'PUT' : 'POST';
 
         const xhr = new XMLHttpRequest();
         xhr.open(method, url);
 
-        xhr.upload.onprogress = (e) => {
-          if (e.lengthComputable) {
-            const percent = Math.round((e.loaded / e.total) * 100);
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            const percent = Math.round((event.loaded / event.total) * 100);
             progressBar.style.width = percent + '%';
             progressText.textContent = `Uploading... ${percent}%`;
           }
         };
 
         xhr.onload = () => {
-          const result = JSON.parse(xhr.responseText);
+          submitBtn.disabled = false;
+          submitBtn.textContent = id ? 'Save' : 'Upload';
+
+          let result;
+          try {
+            result = JSON.parse(xhr.responseText);
+          } catch (err) {
+            alert('Invalid server response');
+            progressDiv.classList.add('hidden');
+            return;
+          }
+
           if (result.success) {
             location.reload();
           } else {
@@ -187,12 +273,16 @@
         };
 
         xhr.onerror = () => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = id ? 'Save' : 'Upload';
           alert('Upload failed');
           progressDiv.classList.add('hidden');
         };
 
         xhr.send(formData);
       } catch (error) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = id ? 'Save' : 'Upload';
         alert('Network error');
         progressDiv.classList.add('hidden');
       }

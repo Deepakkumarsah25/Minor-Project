@@ -7,40 +7,49 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-  .admin-sidebar {
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-    color: #e2e8f0;
-  }
-  
-  .sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    transition: all 0.2s;
-    color: #94a3b8;
-  }
-  
-  .sidebar-link:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
-  }
-  
-  .sidebar-link.active {
-    background-color: #0284C7;
-    color: white;
-  }
-  
-  .text-gradient {
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-</style>
+    .admin-sidebar {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #e2e8f0;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      color: #94a3b8;
+    }
+
+    .sidebar-link:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .sidebar-link.active {
+      background-color: #0284C7;
+      color: white;
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  </style>
   <script>
-    tailwind.config = { theme: { extend: { colors: { primary: '#0284C7', 'primary-dark': '#0369A1' } } } }
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0284C7',
+            'primary-dark': '#0369A1'
+          }
+        }
+      }
+    }
   </script>
 </head>
 <body class="bg-gray-100">
@@ -57,8 +66,12 @@
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">App Name</label>
-              <input type="text" name="appName" value="<%= settings?.appName || 'SkillzUp' %>"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary">
+              <input
+                type="text"
+                name="appName"
+                value="<%= settings?.appName || 'SkillzUp' %>"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"
+              >
             </div>
           </div>
         </div>
@@ -69,15 +82,26 @@
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Razorpay Key ID</label>
-              <input type="text" name="razorpayKeyId" value="<%= settings?.razorpayKeyId || '' %>"
+              <input
+                type="text"
+                name="razorpayKeyId"
+                value="<%= settings?.razorpayKeyId || '' %>"
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"
-                placeholder="rzp_test_xxxxx">
+                placeholder="rzp_test_xxxxx"
+                autocomplete="off"
+              >
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Razorpay Key Secret</label>
-              <input type="password" name="razorpayKeySecret" value="<%= settings?.razorpayKeySecret || '' %>"
+              <input
+                type="password"
+                name="razorpayKeySecret"
+                value=""
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"
-                placeholder="Enter secret key">
+                placeholder="Enter secret key"
+                autocomplete="new-password"
+              >
+              <p class="text-xs text-gray-500 mt-1">Leave blank if you do not want to change the secret.</p>
             </div>
           </div>
         </div>
@@ -88,15 +112,23 @@
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Support Email</label>
-              <input type="email" name="supportEmail" value="<%= settings?.supportEmail || '' %>"
+              <input
+                type="email"
+                name="supportEmail"
+                value="<%= settings?.supportEmail || '' %>"
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"
-                placeholder="support@example.com">
+                placeholder="support@example.com"
+              >
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Support Phone</label>
-              <input type="tel" name="supportPhone" value="<%= settings?.supportPhone || '' %>"
+              <input
+                type="tel"
+                name="supportPhone"
+                value="<%= settings?.supportPhone || '' %>"
                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary"
-                placeholder="+1234567890">
+                placeholder="+1234567890"
+              >
             </div>
           </div>
         </div>
@@ -113,6 +145,7 @@
   <script>
     document.getElementById('settingsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
 
@@ -122,17 +155,18 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
         });
+
         const result = await res.json();
 
         const messageEl = document.getElementById('message');
         messageEl.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
-        
+
         if (result.success) {
           messageEl.classList.add('bg-green-100', 'text-green-700');
-          messageEl.textContent = result.message;
+          messageEl.textContent = result.message || 'Settings updated successfully';
         } else {
           messageEl.classList.add('bg-red-100', 'text-red-700');
-          messageEl.textContent = result.message;
+          messageEl.textContent = result.message || 'Update failed';
         }
       } catch (error) {
         alert('Network error');

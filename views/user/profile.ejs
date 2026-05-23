@@ -10,8 +10,8 @@
         <i class="fas fa-user text-3xl text-primary"></i>
       </div>
       <div>
-        <h2 class="font-semibold text-gray-800"><%= user.name %></h2>
-        <p class="text-sm text-gray-500"><%= user.email %></p>
+        <h2 class="font-semibold text-gray-800"><%= user?.name || 'User' %></h2>
+        <p class="text-sm text-gray-500"><%= user?.email || '' %></p>
       </div>
     </div>
 
@@ -19,36 +19,70 @@
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-          <input type="text" name="name" value="<%= user.name %>" required
-            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+          <input
+            type="text"
+            name="name"
+            value="<%= user?.name || '' %>"
+            required
+            autocomplete="name"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+          >
         </div>
+
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input type="email" name="email" value="<%= user.email %>" required
-            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+          <input
+            type="email"
+            name="email"
+            value="<%= user?.email || '' %>"
+            required
+            autocomplete="email"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+          >
         </div>
+
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-          <input type="tel" name="phone" value="<%= user.phone %>" required
-            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+          <input
+            type="tel"
+            name="phone"
+            value="<%= user?.phone || '' %>"
+            required
+            autocomplete="tel"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+          >
         </div>
 
         <hr class="my-4">
 
         <p class="text-sm text-gray-600">Change Password (leave blank to keep current)</p>
+
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
-          <input type="password" name="currentPassword"
-            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
-          <input type="password" name="newPassword" minlength="6"
-            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+          <input
+            type="password"
+            name="currentPassword"
+            autocomplete="current-password"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+          >
         </div>
 
-        <button type="submit"
-          class="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+          <input
+            type="password"
+            name="newPassword"
+            minlength="6"
+            autocomplete="new-password"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+          >
+        </div>
+
+        <button
+          type="submit"
+          id="saveBtn"
+          class="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition"
+        >
           Save Changes
         </button>
       </div>
@@ -65,31 +99,47 @@
 </main>
 
 <script>
-  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+  const profileForm = document.getElementById('profileForm');
+  const messageEl = document.getElementById('message');
+  const saveBtn = document.getElementById('saveBtn');
+
+  profileForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    messageEl.classList.add('hidden');
+    messageEl.textContent = '';
+
     const formData = new FormData(e.target);
     const data = Object.fromEntries(formData);
 
     try {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
       const res = await fetch('/user/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
+
       const result = await res.json();
 
-      const messageEl = document.getElementById('message');
       messageEl.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
-      
+
       if (result.success) {
         messageEl.classList.add('bg-green-100', 'text-green-700');
-        messageEl.textContent = result.message;
+        messageEl.textContent = result.message || 'Profile updated successfully';
       } else {
         messageEl.classList.add('bg-red-100', 'text-red-700');
-        messageEl.textContent = result.message;
+        messageEl.textContent = result.message || 'Update failed';
       }
     } catch (error) {
-      alert('Network error. Please try again.');
+      messageEl.classList.remove('hidden', 'bg-green-100', 'text-green-700');
+      messageEl.classList.add('bg-red-100', 'text-red-700');
+      messageEl.textContent = 'Network error. Please try again.';
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save Changes';
     }
   });
 </script>

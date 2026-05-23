@@ -7,41 +7,51 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-   <style>
-  .admin-sidebar {
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-    color: #e2e8f0;
-  }
-  
-  .sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    transition: all 0.2s;
-    color: #94a3b8;
-  }
-  
-  .sidebar-link:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
-  }
-  
-  .sidebar-link.active {
-    background-color: #0284C7;
-    color: white;
-  }
-  
-  .text-gradient {
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-</style>
+  <style>
+    .admin-sidebar {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #e2e8f0;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      color: #94a3b8;
+    }
+
+    .sidebar-link:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .sidebar-link.active {
+      background-color: #0284C7;
+      color: white;
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  </style>
+
   <script>
-    tailwind.config = { theme: { extend: { colors: { primary: '#0284C7', 'primary-dark': '#0369A1' } } } }
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0284C7',
+            'primary-dark': '#0369A1'
+          }
+        }
+      }
+    }
   </script>
 </head>
 <body class="bg-gray-100">
@@ -75,7 +85,11 @@
                 <tr class="border-b border-gray-100 hover:bg-gray-50">
                   <td class="py-3 px-4">
                     <div class="flex items-center gap-3">
-                      <img src="/uploads/courses/<%= course.thumbnail %>" class="w-16 h-10 object-cover rounded">
+                      <img
+                        src="<%= course.thumbnail && course.thumbnail.startsWith('http') ? course.thumbnail : '/uploads/courses/' + course.thumbnail %>"
+                        class="w-16 h-10 object-cover rounded"
+                        alt="<%= course.title %>"
+                      >
                       <div>
                         <p class="font-medium text-gray-800 line-clamp-1"><%= course.title %></p>
                         <p class="text-sm text-gray-500"><%= course.instructor %></p>
@@ -98,7 +112,11 @@
                       <a href="/admin/courses/<%= course._id %>/chapters" class="text-purple-500 hover:text-purple-700" title="Chapters">
                         <i class="fas fa-list"></i>
                       </a>
-                      <button onclick='editCourse(<%= JSON.stringify(course) %>)' class="text-blue-500 hover:text-blue-700" title="Edit">
+                      <button
+                        onclick='editCourse(<%- JSON.stringify(course) %>)'
+                        class="text-blue-500 hover:text-blue-700"
+                        title="Edit"
+                      >
                         <i class="fas fa-edit"></i>
                       </button>
                       <button onclick="deleteCourse('<%= course._id %>')" class="text-red-500 hover:text-red-700" title="Delete">
@@ -204,14 +222,14 @@
     function editCourse(course) {
       document.getElementById('modalTitle').textContent = 'Edit Course';
       document.getElementById('courseId').value = course._id;
-      document.getElementById('courseTitle').value = course.title;
-      document.getElementById('courseDesc').value = course.description;
-      document.getElementById('coursePrice').value = course.price;
-      document.getElementById('courseMrp').value = course.mrp;
-      document.getElementById('courseCategory').value = course.category;
-      document.getElementById('courseInstructor').value = course.instructor;
+      document.getElementById('courseTitle').value = course.title || '';
+      document.getElementById('courseDesc').value = course.description || '';
+      document.getElementById('coursePrice').value = course.price ?? '';
+      document.getElementById('courseMrp').value = course.mrp ?? '';
+      document.getElementById('courseCategory').value = course.category || '';
+      document.getElementById('courseInstructor').value = course.instructor || '';
       document.getElementById('courseDuration').value = course.duration || '';
-      document.getElementById('courseActive').checked = course.isActive;
+      document.getElementById('courseActive').checked = !!course.isActive;
       document.getElementById('activeField').classList.remove('hidden');
       document.getElementById('courseThumbnail').required = false;
       document.getElementById('modal').classList.remove('hidden');
@@ -231,7 +249,7 @@
       try {
         const url = id ? `/admin/courses/${id}` : '/admin/courses';
         const method = id ? 'PUT' : 'POST';
-        
+
         const res = await fetch(url, { method, body: formData });
         const result = await res.json();
 

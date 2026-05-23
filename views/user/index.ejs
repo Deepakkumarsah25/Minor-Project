@@ -21,9 +21,13 @@
           <div class="banner-slide min-w-full relative">
             <a href="<%= banner.link || '#' %>">
               <div class="aspect-video bg-gray-200 rounded-xl overflow-hidden">
-                <img src="/uploads/banners/<%= banner.image %>" alt="<%= banner.title %>"
-                  class="w-full h-full object-cover">
+                <img
+                  src="<%= banner.image && banner.image.startsWith('http') ? banner.image : '/uploads/banners/' + banner.image %>"
+                  alt="<%= banner.title || 'Banner' %>"
+                  class="w-full h-full object-cover"
+                >
               </div>
+
               <% if (banner.title) { %>
                 <div class="banner-overlay">
                   <h3 class="text-lg font-bold"><%= banner.title %></h3>
@@ -36,10 +40,12 @@
           </div>
         <% }) %>
       </div>
+
       <!-- Dots -->
       <div class="banner-dots">
         <% banners.forEach((_, index) => { %>
-          <button onclick="goToSlide(<%= index %>)"
+          <button
+            onclick="goToSlide(<%= index %>)"
             class="banner-dot <%= index === 0 ? 'active' : '' %>"
             aria-label="Go to slide <%= index + 1 %>"></button>
         <% }) %>
@@ -60,9 +66,12 @@
           <% latestCourses.forEach(course => { %>
             <a href="/course/<%= course._id %>" class="course-card block w-64 flex-shrink-0">
               <div class="course-thumbnail bg-gray-200">
-                <img src="/uploads/courses/<%= course.thumbnail %>" alt="<%= course.title %>"
+                <img
+                  src="<%= course.thumbnail && course.thumbnail.startsWith('http') ? course.thumbnail : '/uploads/courses/' + course.thumbnail %>"
+                  alt="<%= course.title %>"
                   loading="lazy"
-                  onerror="this.src='/images/placeholder-course.jpg'">
+                  onerror="this.src='/images/placeholder-course.jpg'"
+                >
                 <% if (course.discount && course.discount > 0) { %>
                   <div class="course-badge">
                     <%= course.discount %>% OFF
@@ -141,7 +150,6 @@
       goToSlide(currentSlide);
     }, 5000);
     
-    // Pause on hover
     const slider = document.getElementById('bannerSlider');
     if (slider) {
       slider.addEventListener('mouseenter', () => clearInterval(autoSlide));

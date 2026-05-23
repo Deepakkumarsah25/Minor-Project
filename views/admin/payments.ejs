@@ -3,88 +3,176 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title %> | SkillzUp Admin</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-   <style>
-  .admin-sidebar {
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-    color: #e2e8f0;
-  }
-  
-  .sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    transition: all 0.2s;
-    color: #94a3b8;
-  }
-  
-  .sidebar-link:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
-  }
-  
-  .sidebar-link.active {
-    background-color: #0284C7;
-    color: white;
-  }
-  
-  .text-gradient {
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-</style>
+  <title><%= title %> | SkillzUp Admin</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  >
+
+  <style>
+    .admin-sidebar {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #e2e8f0;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      color: #94a3b8;
+    }
+
+    .sidebar-link:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .sidebar-link.active {
+      background-color: #0284C7;
+      color: white;
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  </style>
+
   <script>
-    tailwind.config = { theme: { extend: { colors: { primary: '#0284C7', 'primary-dark': '#0369A1' } } } }
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0284C7',
+            'primary-dark': '#0369A1'
+          }
+        }
+      }
+    }
   </script>
 </head>
+
 <body class="bg-gray-100">
+
   <%- include('../common/sidebar') %>
 
   <main class="md:ml-64 min-h-screen p-4 md:p-8">
-    <h1 class="text-2xl font-bold text-gray-800 mb-6">Payment History</h1>
+
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">
+      Payment History
+    </h1>
 
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+
       <div class="overflow-x-auto">
+
         <table class="w-full">
+
           <thead>
             <tr class="bg-gray-50 border-b border-gray-200">
-              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Payment ID</th>
-              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">User</th>
-              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Course</th>
-              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Amount</th>
-              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Date</th>
+
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">
+                Payment ID
+              </th>
+
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">
+                User
+              </th>
+
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">
+                Course
+              </th>
+
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">
+                Amount
+              </th>
+
+              <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">
+                Date
+              </th>
+
             </tr>
           </thead>
+
           <tbody>
+
             <% if (payments && payments.length > 0) { %>
+
               <% payments.forEach(payment => { %>
+
                 <tr class="border-b border-gray-100 hover:bg-gray-50">
+
+                  <!-- Payment ID -->
                   <td class="py-3 px-4">
-                    <p class="font-mono text-sm text-gray-600"><%= payment.razorpayPaymentId || 'N/A' %></p>
+                    <p class="font-mono text-sm text-gray-600 break-all">
+                      <%= payment.razorpayPaymentId || 'N/A' %>
+                    </p>
                   </td>
+
+                  <!-- User -->
                   <td class="py-3 px-4">
-                    <p class="font-medium text-gray-800"><%= payment.user?.name %></p>
-                    <p class="text-sm text-gray-500"><%= payment.user?.email %></p>
+
+                    <p class="font-medium text-gray-800">
+                      <%= payment.user?.name || 'Unknown User' %>
+                    </p>
+
+                    <p class="text-sm text-gray-500">
+                      <%= payment.user?.email || '' %>
+                    </p>
+
                   </td>
-                  <td class="py-3 px-4 text-gray-600"><%= payment.course?.title %></td>
-                  <td class="py-3 px-4 font-medium text-green-600">₹<%= payment.amount %></td>
-                  <td class="py-3 px-4 text-gray-500 text-sm"><%= new Date(payment.createdAt).toLocaleString() %></td>
+
+                  <!-- Course -->
+                  <td class="py-3 px-4 text-gray-600">
+                    <%= payment.course?.title || 'Course Deleted' %>
+                  </td>
+
+                  <!-- Amount -->
+                  <td class="py-3 px-4 font-medium text-green-600">
+                    ₹<%= payment.amount || 0 %>
+                  </td>
+
+                  <!-- Date -->
+                  <td class="py-3 px-4 text-gray-500 text-sm">
+
+                    <%= payment.createdAt
+                      ? new Date(payment.createdAt).toLocaleString()
+                      : 'N/A'
+                    %>
+
+                  </td>
+
                 </tr>
+
               <% }) %>
+
             <% } else { %>
-              <tr><td colspan="5" class="py-8 text-center text-gray-500">No payments yet</td></tr>
+
+              <tr>
+                <td colspan="5" class="py-8 text-center text-gray-500">
+                  No payments yet
+                </td>
+              </tr>
+
             <% } %>
+
           </tbody>
+
         </table>
+
       </div>
     </div>
+
   </main>
+
 </body>
 </html>

@@ -7,42 +7,50 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-   <style>
-  .admin-sidebar {
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-    color: #e2e8f0;
-  }
-  
-  .sidebar-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    border-radius: 8px;
-    transition: all 0.2s;
-    color: #94a3b8;
-  }
-  
-  .sidebar-link:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
-  }
-  
-  .sidebar-link.active {
-    background-color: #0284C7;
-    color: white;
-  }
-  
-  .text-gradient {
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-</style>
+  <style>
+    .admin-sidebar {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #e2e8f0;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+      color: #94a3b8;
+    }
+
+    .sidebar-link:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .sidebar-link.active {
+      background-color: #0284C7;
+      color: white;
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  </style>
+
   <script>
     tailwind.config = {
-      theme: { extend: { colors: { primary: '#0284C7', 'primary-dark': '#0369A1' } } }
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0284C7',
+            'primary-dark': '#0369A1'
+          }
+        }
+      }
     }
   </script>
 </head>
@@ -63,7 +71,11 @@
         <% banners.forEach(banner => { %>
           <div class="bg-white rounded-xl shadow-sm overflow-hidden">
             <div class="aspect-video bg-gray-200">
-              <img src="/uploads/banners/<%= banner.image %>" alt="<%= banner.title %>" class="w-full h-full object-cover">
+              <img
+                src="<%= banner.image && banner.image.startsWith('http') ? banner.image : '/uploads/banners/' + banner.image %>"
+                alt="<%= banner.title || 'Banner' %>"
+                class="w-full h-full object-cover"
+              >
             </div>
             <div class="p-4">
               <h3 class="font-medium text-gray-800"><%= banner.title || 'No title' %></h3>
@@ -73,10 +85,18 @@
                   <%= banner.isActive ? 'Active' : 'Inactive' %>
                 </span>
                 <div class="flex gap-2">
-                  <button onclick="editBanner('<%= banner._id %>', '<%= banner.title %>', '<%= banner.link %>', <%= banner.order %>, <%= banner.isActive %>)"
-                    class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></button>
-                  <button onclick="deleteBanner('<%= banner._id %>')"
-                    class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                  <button
+                    onclick='editBanner(<%- JSON.stringify(banner._id) %>, <%- JSON.stringify(banner.title || "") %>, <%- JSON.stringify(banner.link || "#") %>, <%= banner.order %>, <%= banner.isActive %>)'
+                    class="text-blue-500 hover:text-blue-700"
+                  >
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button
+                    onclick='deleteBanner(<%- JSON.stringify(banner._id) %>)'
+                    class="text-red-500 hover:text-red-700"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
                 </div>
               </div>
             </div>
@@ -171,7 +191,7 @@
       try {
         const url = id ? `/admin/banners/${id}` : '/admin/banners';
         const method = id ? 'PUT' : 'POST';
-        
+
         const res = await fetch(url, { method, body: formData });
         const result = await res.json();
 

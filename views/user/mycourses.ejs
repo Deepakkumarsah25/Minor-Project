@@ -8,8 +8,11 @@
       <% courses.forEach(course => { %>
         <div class="bg-white rounded-xl shadow-sm overflow-hidden">
           <div class="aspect-video bg-gray-200">
-            <img src="/uploads/courses/<%= course.thumbnail %>" alt="<%= course.title %>"
-              class="w-full h-full object-cover">
+            <img
+              src="<%= course.thumbnail && course.thumbnail.startsWith('http') ? course.thumbnail : '/uploads/courses/' + course.thumbnail %>"
+              alt="<%= course.title %>"
+              class="w-full h-full object-cover"
+            >
           </div>
           <div class="p-4">
             <h3 class="font-semibold text-gray-800 line-clamp-2"><%= course.title %></h3>

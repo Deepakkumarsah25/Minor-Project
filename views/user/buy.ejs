@@ -7,8 +7,11 @@
   <div class="bg-white rounded-xl shadow-sm p-4 mb-6">
     <div class="flex gap-4">
       <div class="w-24 h-16 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
-        <img src="/uploads/courses/<%= course.thumbnail %>" alt="<%= course.title %>"
-          class="w-full h-full object-cover">
+        <img
+          src="<%= course.thumbnail && course.thumbnail.startsWith('http') ? course.thumbnail : '/uploads/courses/' + course.thumbnail %>"
+          alt="<%= course.title %>"
+          class="w-full h-full object-cover"
+        >
       </div>
       <div class="flex-1">
         <h2 class="font-semibold text-gray-800 line-clamp-2"><%= course.title %></h2>
@@ -25,12 +28,14 @@
         <span class="text-gray-600">Course Price</span>
         <span class="text-gray-800">₹<%= course.mrp %></span>
       </div>
+
       <% if (course.mrp > course.price) { %>
         <div class="flex justify-between text-green-600">
           <span>Discount</span>
           <span>-₹<%= course.mrp - course.price %></span>
         </div>
       <% } %>
+
       <div class="border-t border-gray-200 pt-2 mt-2">
         <div class="flex justify-between font-bold">
           <span class="text-gray-800">Total</span>
@@ -40,29 +45,24 @@
     </div>
   </div>
 
-  <!-- Pay Button -->
-  <!-- <button id="payBtn" onclick="initiatePayment()"
-    class="w-full bg-primary text-white py-4 rounded-xl font-medium hover:bg-primary-dark transition flex items-center justify-center gap-2">
-    <i class="fas fa-lock"></i>
-    Pay ₹<%= course.price %> Securely
-  </button> -->
-
   <% if (course.price == 0) { %>
-  <!-- FREE COURSE -->
-  <button id="payBtn" onclick="buyCourse()"
-    class="w-full bg-green-600 text-white py-4 rounded-xl font-medium">
-    Start Learning (Free)
-  </button>
-<% } else { %>
-  <!-- PAID COURSE -->
-  <button id="payBtn" onclick="initiatePayment()"
-    class="w-full bg-primary text-white py-4 rounded-xl font-medium flex items-center justify-center gap-2">
-    <i class="fas fa-lock"></i>
-    Pay ₹<%= course.price %> Securely
-  </button>
-<% } %>
-
-
+    <button
+      id="payBtn"
+      onclick="buyCourse()"
+      class="w-full bg-green-600 text-white py-4 rounded-xl font-medium"
+    >
+      Start Learning (Free)
+    </button>
+  <% } else { %>
+    <button
+      id="payBtn"
+      onclick="initiatePayment()"
+      class="w-full bg-primary text-white py-4 rounded-xl font-medium flex items-center justify-center gap-2"
+    >
+      <i class="fas fa-lock"></i>
+      Pay ₹<%= course.price %> Securely
+    </button>
+  <% } %>
 
   <p class="text-center text-sm text-gray-500 mt-4">
     <i class="fas fa-shield-alt mr-1"></i> Secure payment powered by Razorpay
@@ -72,25 +72,37 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
+  const isFreeCourse = <%= course.price == 0 ? 'true' : 'false' %>;
+  const payBtn = document.getElementById('payBtn');
+
+  function setButtonLoading(text) {
+    payBtn.disabled = true;
+    payBtn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i>${text}`;
+  }
+
+  function resetButton() {
+    payBtn.disabled = false;
+    payBtn.innerHTML = isFreeCourse
+      ? 'Start Learning (Free)'
+      : '<i class="fas fa-lock"></i> Pay ₹<%= course.price %> Securely';
+  }
+
   async function initiatePayment() {
-    const btn = document.getElementById('payBtn');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Processing...';
+    setButtonLoading('Processing...');
 
     try {
-      // Create order
       const orderRes = await fetch('/payment/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ courseId: '<%= course._id %>' })
       });
+
       const orderData = await orderRes.json();
 
       if (!orderData.success) {
-        throw new Error(orderData.message);
+        throw new Error(orderData.message || 'Unable to create order');
       }
 
-      // Open Razorpay
       const options = {
         key: orderData.key,
         amount: orderData.order.amount,
@@ -104,31 +116,36 @@
           contact: orderData.user.phone
         },
         theme: { color: '#0284C7' },
-        handler: async function(response) {
-          // Verify payment
-          const verifyRes = await fetch('/payment/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-              courseId: '<%= course._id %>'
-            })
-          });
-          const verifyData = await verifyRes.json();
+        handler: async function (response) {
+          try {
+            const verifyRes = await fetch('/payment/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                courseId: '<%= course._id %>'
+              })
+            });
 
-          if (verifyData.success) {
-            alert('Payment successful! Redirecting to your courses...');
-            window.location.href = verifyData.redirect;
-          } else {
+            const verifyData = await verifyRes.json();
+
+            if (verifyData.success) {
+              alert('Payment successful! Redirecting to your courses...');
+              window.location.href = verifyData.redirect;
+            } else {
+              alert(verifyData.message || 'Payment verification failed. Please contact support.');
+              resetButton();
+            }
+          } catch (err) {
             alert('Payment verification failed. Please contact support.');
+            resetButton();
           }
         },
         modal: {
-          ondismiss: function() {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-lock"></i> Pay ₹<%= course.price %> Securely';
+          ondismiss: function () {
+            resetButton();
           }
         }
       };
@@ -137,45 +154,34 @@
       rzp.open();
     } catch (error) {
       alert(error.message || 'Payment failed. Please try again.');
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-lock"></i> Pay ₹<%= course.price %> Securely';
+      resetButton();
+    }
+  }
+
+  async function buyCourse() {
+    setButtonLoading('Processing...');
+
+    try {
+      const res = await fetch('/payment/free-buy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseId: '<%= course._id %>' })
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        alert('Course unlocked!');
+        window.location.href = data.redirect;
+      } else {
+        alert(data.message || 'Unable to unlock course');
+        resetButton();
+      }
+    } catch (err) {
+      alert('Network error');
+      resetButton();
     }
   }
 </script>
-
-
-<!-- free -->
-
-<script>
-async function buyCourse() {
-  const btn = document.getElementById('payBtn');
-  btn.disabled = true;
-  btn.innerHTML = "Processing...";
-
-  try {
-    const res = await fetch('/payment/free-buy', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ courseId: '<%= course._id %>' })
-    });
-
-    const data = await res.json();
-
-    if (data.success) {
-      alert("Course unlocked!");
-      window.location.href = data.redirect;
-    } else {
-      alert(data.message);
-    }
-
-  } catch (err) {
-    alert("Error");
-  }
-
-  btn.disabled = false;
-  btn.innerHTML = "Start Learning";
-}
-</script>
-
 
 <%- include('../common/footer', { settings, user }) %>

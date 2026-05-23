@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.10.0",
     "connect-mongo": "^5.1.0",
     "dotenv": "^16.3.1",
     "ejs": "^3.1.9",
@@ -17,7 +18,8 @@
     "express-validator": "^7.0.1",
     "mongoose": "^8.0.3",
     "multer": "^1.4.5-lts.1",
-    "razorpay": "^2.9.2"
+    "razorpay": "^2.9.2",
+    "streamifier": "^0.1.1"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"
