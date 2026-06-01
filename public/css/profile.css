@@ -1,0 +1,684 @@
+/* =========================================================
+   COMPLETE FINAL PROFILE PAGE CSS
+   FULL RESPONSIVE + DESKTOP + LAPTOP + MOBILE
+========================================================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,
+body{
+    width:100%;
+    overflow-x:hidden !important;
+    background:#f4f7fb;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+header{
+    position:fixed !important;
+    top:0;
+    left:0;
+    width:100%;
+    z-index:99999;
+}
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+main{
+    width:100% !important;
+
+    max-width:1800px !important;
+
+    margin-left:auto !important;
+    margin-right:auto !important;
+
+    margin-top:145px !important;
+    margin-bottom:40px !important;
+
+    padding-left:30px !important;
+    padding-right:30px !important;
+
+    overflow:visible !important;
+}
+
+/* =========================================================
+   PAGE TITLE
+========================================================= */
+
+main h1{
+    font-size:42px !important;
+
+    font-weight:800 !important;
+
+    color:#0f172a !important;
+
+    margin-bottom:35px !important;
+
+    padding-left:12px !important;
+
+    line-height:1.2 !important;
+}
+
+/* =========================================================
+   PROFILE CARD
+========================================================= */
+
+main .bg-white{
+    width:100% !important;
+
+    background:#ffffff !important;
+
+    border-radius:32px !important;
+
+    padding:45px !important;
+
+    border:1px solid #dbe4ee !important;
+
+    box-shadow:
+    0 12px 35px rgba(0,0,0,0.07) !important;
+
+    overflow:visible !important;
+
+    position:relative !important;
+}
+
+/* =========================================================
+   PROFILE TOP SECTION
+========================================================= */
+
+main .flex.items-center{
+
+    width:100% !important;
+
+    display:flex !important;
+
+    align-items:center !important;
+
+    gap:45px !important;
+
+    padding-top:10px !important;
+
+    padding-left:55px !important;
+
+    padding-right:20px !important;
+
+    padding-bottom:35px !important;
+
+    margin-bottom:35px !important;
+
+    border-bottom:1px solid #dbe4ee !important;
+
+    overflow:visible !important;
+
+    flex-wrap:nowrap !important;
+
+    position:relative !important;
+}
+
+/* =========================================================
+   AVATAR
+========================================================= */
+
+main .flex.items-center .w-16.h-16{
+
+    width:140px !important;
+
+    height:140px !important;
+
+    min-width:140px !important;
+
+    min-height:140px !important;
+
+    border-radius:50% !important;
+
+    display:flex !important;
+
+    align-items:center !important;
+
+    justify-content:center !important;
+
+    flex-shrink:0 !important;
+
+    overflow:visible !important;
+
+    position:relative !important;
+
+    background:
+    linear-gradient(
+        135deg,
+        #0ea5e9,
+        #2563eb,
+        #7c3aed
+    ) !important;
+
+    box-shadow:
+    0 18px 40px rgba(37,99,235,0.35) !important;
+}
+
+/* =========================================================
+   AVATAR ICON
+========================================================= */
+
+main .flex.items-center .w-16.h-16 i{
+
+    font-size:60px !important;
+
+    color:#ffffff !important;
+}
+
+/* =========================================================
+   USER INFO
+========================================================= */
+
+main .flex.items-center > div:last-child{
+
+    flex:1 !important;
+
+    min-width:0 !important;
+}
+
+/* =========================================================
+   USER NAME
+========================================================= */
+
+main .flex.items-center h2{
+
+    font-size:44px !important;
+
+    font-weight:800 !important;
+
+    color:#0f172a !important;
+
+    margin-bottom:12px !important;
+
+    line-height:1.2 !important;
+
+    word-break:break-word !important;
+}
+
+/* =========================================================
+   EMAIL TEXT
+========================================================= */
+
+main .flex.items-center .text-sm{
+
+    font-size:20px !important;
+
+    color:#475569 !important;
+
+    font-weight:600 !important;
+
+    word-break:break-word !important;
+}
+
+/* =========================================================
+   FORM GRID
+========================================================= */
+
+main form .space-y-4{
+
+    width:100% !important;
+
+    display:grid !important;
+
+    grid-template-columns:
+    repeat(2,minmax(0,1fr)) !important;
+
+    gap:30px !important;
+}
+
+/* =========================================================
+   FULL WIDTH ITEMS
+========================================================= */
+
+main .space-y-4 > div:nth-child(3),
+main .space-y-4 > div:nth-child(5),
+main .space-y-4 > div:nth-child(6),
+main hr,
+main p.text-sm,
+main button,
+main #message{
+
+    grid-column:1 / -1 !important;
+}
+
+/* =========================================================
+   LABELS
+========================================================= */
+
+main label{
+
+    display:block !important;
+
+    margin-bottom:12px !important;
+
+    font-size:16px !important;
+
+    font-weight:700 !important;
+
+    color:#64748b !important;
+
+    text-transform:uppercase !important;
+
+    letter-spacing:1px !important;
+}
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+main input{
+
+    width:100% !important;
+
+    max-width:100% !important;
+
+    min-width:0 !important;
+
+    height:70px !important;
+
+    border:
+    1px solid #d7dee8 !important;
+
+    border-radius:20px !important;
+
+    padding:0 24px !important;
+
+    font-size:22px !important;
+
+    background:#ffffff !important;
+
+    outline:none !important;
+
+    transition:0.3s !important;
+}
+
+main input:focus{
+
+    border-color:#2563eb !important;
+
+    box-shadow:
+    0 0 0 5px rgba(37,99,235,0.10) !important;
+}
+
+/* =========================================================
+   HR
+========================================================= */
+
+main hr{
+
+    border:none !important;
+
+    height:1px !important;
+
+    background:#dbe4ee !important;
+
+    margin:5px 0 !important;
+}
+
+/* =========================================================
+   PASSWORD TEXT
+========================================================= */
+
+main p.text-sm{
+
+    font-size:18px !important;
+
+    font-weight:700 !important;
+
+    color:#0f172a !important;
+}
+
+/* =========================================================
+   SAVE BUTTON
+========================================================= */
+
+#saveBtn{
+
+    width:100% !important;
+
+    height:68px !important;
+
+    border:none !important;
+
+    border-radius:20px !important;
+
+    background:
+    linear-gradient(
+        135deg,
+        #0ea5e9,
+        #2563eb
+    ) !important;
+
+    color:#ffffff !important;
+
+    font-size:20px !important;
+
+    font-weight:700 !important;
+
+    cursor:pointer !important;
+
+    transition:0.3s !important;
+}
+
+#saveBtn:hover{
+
+    transform:translateY(-2px) !important;
+
+    box-shadow:
+    0 15px 30px rgba(37,99,235,0.25) !important;
+}
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+#message{
+
+    padding:18px !important;
+
+    border-radius:16px !important;
+
+    font-size:16px !important;
+
+    margin-top:10px !important;
+}
+
+/* =========================================================
+   LOGOUT BUTTON
+========================================================= */
+
+a[href="/logout"]{
+
+    width:100% !important;
+
+    height:68px !important;
+
+    display:flex !important;
+
+    align-items:center !important;
+
+    justify-content:center !important;
+
+    gap:12px !important;
+
+    margin-top:25px !important;
+
+    border-radius:20px !important;
+
+    text-decoration:none !important;
+
+    background:
+    linear-gradient(
+        135deg,
+        #ef4444,
+        #dc2626
+    ) !important;
+
+    color:#ffffff !important;
+
+    font-size:20px !important;
+
+    font-weight:700 !important;
+
+    transition:0.3s !important;
+}
+
+a[href="/logout"]:hover{
+
+    transform:translateY(-2px) !important;
+}
+
+/* =========================================================
+   LAPTOP
+========================================================= */
+
+@media(max-width:1200px){
+
+    main{
+
+        padding-left:20px !important;
+        padding-right:20px !important;
+    }
+
+    main .flex.items-center{
+
+        padding-left:30px !important;
+
+        gap:30px !important;
+    }
+
+    main .flex.items-center .w-16.h-16{
+
+        width:120px !important;
+        height:120px !important;
+
+        min-width:120px !important;
+    }
+
+    main .flex.items-center h2{
+
+        font-size:36px !important;
+    }
+
+    main input{
+
+        font-size:20px !important;
+    }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media(max-width:992px){
+
+    main{
+
+        margin-top:130px !important;
+    }
+
+    main form .space-y-4{
+
+        grid-template-columns:1fr !important;
+    }
+
+    main .flex.items-center{
+
+        gap:24px !important;
+
+        padding-left:20px !important;
+    }
+
+    main .flex.items-center .w-16.h-16{
+
+        width:105px !important;
+        height:105px !important;
+
+        min-width:105px !important;
+    }
+
+    main .flex.items-center .w-16.h-16 i{
+
+        font-size:44px !important;
+    }
+
+    main .flex.items-center h2{
+
+        font-size:30px !important;
+    }
+
+    main input{
+
+        height:60px !important;
+
+        font-size:18px !important;
+    }
+
+    #saveBtn,
+    a[href="/logout"]{
+
+        height:60px !important;
+
+        font-size:18px !important;
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media(max-width:768px){
+
+    main{
+
+        margin-top:115px !important;
+
+        padding-left:12px !important;
+        padding-right:12px !important;
+    }
+
+    main h1{
+
+        text-align:center !important;
+
+        font-size:30px !important;
+
+        padding-left:0 !important;
+    }
+
+    main .bg-white{
+
+        padding:24px !important;
+
+        border-radius:24px !important;
+    }
+
+    main .flex.items-center{
+
+        flex-direction:column !important;
+
+        justify-content:center !important;
+
+        text-align:center !important;
+
+        gap:22px !important;
+
+        padding-left:0 !important;
+
+        padding-right:0 !important;
+    }
+
+    main .flex.items-center .w-16.h-16{
+
+        width:95px !important;
+        height:95px !important;
+
+        min-width:95px !important;
+
+        min-height:95px !important;
+    }
+
+    main .flex.items-center .w-16.h-16 i{
+
+        font-size:40px !important;
+    }
+
+    main .flex.items-center h2{
+
+        font-size:28px !important;
+    }
+
+    main .flex.items-center .text-sm{
+
+        font-size:16px !important;
+    }
+
+    main input{
+
+        height:56px !important;
+
+        font-size:16px !important;
+
+        border-radius:16px !important;
+
+        padding:0 18px !important;
+    }
+
+    #saveBtn,
+    a[href="/logout"]{
+
+        height:56px !important;
+
+        font-size:16px !important;
+
+        border-radius:16px !important;
+    }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media(max-width:480px){
+
+    main{
+
+        margin-top:105px !important;
+
+        padding-left:10px !important;
+        padding-right:10px !important;
+    }
+
+    main h1{
+
+        font-size:26px !important;
+    }
+
+    main .bg-white{
+
+        padding:18px !important;
+    }
+
+    main .flex.items-center .w-16.h-16{
+
+        width:85px !important;
+        height:85px !important;
+
+        min-width:85px !important;
+    }
+
+    main .flex.items-center .w-16.h-16 i{
+
+        font-size:34px !important;
+    }
+
+    main .flex.items-center h2{
+
+        font-size:22px !important;
+    }
+
+    main input{
+
+        height:52px !important;
+
+        font-size:15px !important;
+    }
+
+    #saveBtn,
+    a[href="/logout"]{
+
+        height:52px !important;
+
+        font-size:15px !important;
+    }
+}

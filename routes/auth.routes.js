@@ -85,5 +85,8 @@ router.get("/admin/logout", authController.adminLogout);
 //     res.status(500).send("Error updating password");
 //   }
 // });
-
+router.get(
+  "/admin/create",
+  authController.createAdmin
+);
 module.exports = router;

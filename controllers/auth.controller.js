@@ -159,61 +159,159 @@ exports.logout = (req, res) => {
 };
 
 // Admin login
+// Admin login
 exports.adminLogin = async (req, res) => {
-  try {
-    const { username, password } = req.body;
 
-    if (!username || !password) {
+  try {
+
+    const {
+      email,
+      password
+    } = req.body;
+
+    if (!email || !password) {
+
       return res.status(400).json({
         success: false,
         message:
-          "Username and password are required",
+          "Email and password are required",
       });
+
     }
 
-    const admin = await Admin.findOne({
-      username: username.trim(),
-    });
+    const normalizedEmail =
+      email.trim().toLowerCase();
+
+    const admin =
+      await Admin.findOne({
+        email: normalizedEmail,
+      });
 
     if (!admin) {
+
       return res.status(400).json({
         success: false,
         message:
-          "Invalid username or password",
+          "Invalid email or password",
       });
+
     }
 
     const isMatch =
-      await admin.comparePassword(password);
+      await admin.comparePassword(
+        password
+      );
 
     if (!isMatch) {
+
       return res.status(400).json({
         success: false,
         message:
-          "Invalid username or password",
+          "Invalid email or password",
       });
+
     }
 
     req.session.admin = {
+
       _id: admin._id,
-      username: admin.username,
-      email: admin.email,
+
+      username:
+        admin.username,
+
+      email:
+        admin.email,
+
     };
 
     res.json({
+
       success: true,
-      message: "Login successful",
+
+      message:
+        "Login successful",
+
       redirect: "/admin",
+
     });
+
   } catch (error) {
-    console.error("Admin login error:", error);
+
+    console.error(
+      "Admin login error:",
+      error
+    );
+
     res.status(500).json({
+
       success: false,
+
       message: "Server error",
+
     });
+
   }
+
 };
 
+// Create admin directly
+// Create admin directly
+exports.createAdmin = async (
+  req,
+  res
+) => {
+
+  try {
+
+    // OLD ADMIN DELETE
+    await Admin.deleteMany({
+      username: "admin"
+    });
+
+    // NEW ADMIN CREATE
+    await Admin.create({
+
+      username: "admin",
+
+      email:
+        "deepak232a@gmail.com",
+
+      password: "123456",
+
+    });
+
+    res.send(`
+      <h2>
+        Admin Created Successfully
+      </h2>
+
+      <p>
+        Username: admin
+      </p>
+
+      <p>
+        Password: 123456
+      </p>
+
+      <a href="/admin/login">
+        Go To Login
+      </a>
+    `);
+
+  } catch (error) {
+
+    console.error(
+      "Create admin error:",
+      error
+    );
+
+    res.status(500).send(
+      "Server Error"
+    );
+
+  }
+
+};
 // Admin logout
 exports.adminLogout = (req, res) => {
   req.session.destroy((err) => {

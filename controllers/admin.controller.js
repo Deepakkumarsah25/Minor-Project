@@ -8,23 +8,47 @@ const Settings = require("../models/Settings");
 const cloudinary = require("../config/cloudinary");
 const streamifier = require("streamifier");
 
-function uploadToCloudinary(fileBuffer, folder = "uploads", resource_type = "image") {
+function uploadToCloudinary(
+  fileBuffer,
+  folder = "uploads",
+  resource_type = "image"
+) {
+
   return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder,
-        resource_type,
-      },
-      (error, result) => {
-        if (result) return resolve(result);
-        return reject(error);
-      }
-    );
 
-    streamifier.createReadStream(fileBuffer).pipe(stream);
+    const stream =
+      cloudinary.uploader.upload_stream(
+
+        {
+          folder,
+
+          resource_type,
+
+          chunk_size:
+            resource_type === "video"
+              ? 6000000
+              : undefined
+        },
+
+        (error, result) => {
+
+          if (error) {
+            return reject(error);
+          }
+
+          resolve(result);
+
+        }
+
+      );
+
+    streamifier
+      .createReadStream(fileBuffer)
+      .pipe(stream);
+
   });
-}
 
+}
 function deleteFromCloudinary(publicId, resource_type = "image") {
   if (!publicId) return Promise.resolve();
   return cloudinary.uploader.destroy(publicId, { resource_type });
@@ -81,7 +105,19 @@ exports.createBanner = async (req, res) => {
       return res.status(400).json({ success: false, message: "Banner image is required" });
     }
 
-    const result = await uploadToCloudinary(req.file.buffer, "banners", "image");
+    const isVideo =
+  req.file.mimetype.startsWith("video");
+
+const result =
+  await uploadToCloudinary(
+
+    req.file.buffer,
+
+    "banners",
+
+    isVideo ? "video" : "image"
+
+  );
 
     await Banner.create({
       title,
@@ -114,7 +150,19 @@ exports.updateBanner = async (req, res) => {
 
     if (req.file) {
       await deleteFromCloudinary(banner.imagePublicId, "image");
-      const result = await uploadToCloudinary(req.file.buffer, "banners", "image");
+      const isVideo =
+  req.file.mimetype.startsWith("video");
+
+const result =
+  await uploadToCloudinary(
+
+    req.file.buffer,
+
+    "banners",
+
+    isVideo ? "video" : "image"
+
+  );
       banner.image = result.secure_url;
       banner.imagePublicId = result.public_id;
     }
@@ -134,7 +182,12 @@ exports.deleteBanner = async (req, res) => {
       return res.status(404).json({ success: false, message: "Banner not found" });
     }
 
-    await deleteFromCloudinary(banner.imagePublicId, "image");
+    await deleteFromCloudinary(
+  banner.imagePublicId,
+  banner.image.includes(".mp4")
+    ? "video"
+    : "image"
+);
     await banner.deleteOne();
 
     res.json({ success: true, message: "Banner deleted successfully" });
